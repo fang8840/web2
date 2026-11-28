@@ -250,6 +250,59 @@
       .gal-side { display: none; }
     }
 
+    .gallery-arrow {
+      position: fixed;
+      top: 50%;
+      z-index: 15;
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 50%;
+      background: rgba(28, 28, 30, .72);
+      color: var(--ink);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-50%);
+      transition: opacity .35s var(--ease), background .25s var(--ease), transform .25s var(--ease);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .gallery-arrow.is-ready {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .gallery-arrow:hover { background: rgba(48, 48, 51, .9); }
+    .gallery-arrow:active { transform: translateY(-50%) scale(.94); }
+    .gallery-arrow:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px;
+    }
+    .gallery-arrow:disabled {
+      cursor: default;
+    }
+    .gallery-arrow-prev { left: clamp(16px, 4vw, 72px); }
+    .gallery-arrow-next { right: clamp(16px, 4vw, 72px); }
+    .gallery-arrow svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.6;
+    }
+    @media (max-width: 640px) {
+      .gallery-arrow {
+        width: 40px;
+        height: 40px;
+      }
+      .gallery-arrow-prev { left: 12px; }
+      .gallery-arrow-next { right: 12px; }
+    }
+
     .gal-counter-wrap {
       position: fixed;
       bottom: 42px;
@@ -516,6 +569,12 @@
   <!-- View 1: Gallery -->
   <section id="view-gallery" class="view is-active" aria-label="Galería">
     <div id="gallery-canvas" class="canvas-wrap"></div>
+    <button class="gallery-arrow gallery-arrow-prev" id="gallery-prev" type="button" aria-label="Imagen anterior" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"></path></svg>
+    </button>
+    <button class="gallery-arrow gallery-arrow-next" id="gallery-next" type="button" aria-label="Imagen siguiente" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"></path></svg>
+    </button>
     <div class="gal-side gal-side-left"><span class="gal-side-inner">Zapatería AYSEL</span></div>
     <div class="gal-side gal-side-right"><span class="gal-side-inner">Distribución Comercial · UMA</span></div>
     <div class="gal-counter-wrap"><span class="gal-counter" id="gal-counter">001</span></div>
@@ -846,6 +905,11 @@
       const ovClose = document.getElementById("gal-ov-close");
       const hintEl = document.getElementById("gal-hint");
       const sideInners = document.querySelectorAll(".gal-side-inner");
+      const previousSlideButton = document.getElementById("gallery-prev");
+      const nextSlideButton = document.getElementById("gallery-next");
+      let activeSlideIndex = 0;
+      let navigationTween = null;
+      let navigationRequestId = 0;
 
       function showCaption(plane) {
         gsap.killTweensOf(capInner);
@@ -900,7 +964,7 @@
         setCursorLabel(labelVisible, "Detalle");
       }
 
-      function collapseZoom() {
+      function collapseZoom(onComplete) {
         if (!zoomedPlane) return;
         closeOverview();
         setCursorLabel(false);
@@ -911,6 +975,7 @@
           ease: "power4.out",
           onComplete: () => {
             if (zoomedPlane === target) zoomedPlane = null;
+            if (onComplete) onComplete();
           }
         });
       }
@@ -925,6 +990,7 @@
           planes.forEach((p) => { p.introOpacity = 1; p.explodeT = 1; });
           gsap.set(sideInners, { yPercent: 0 });
           gsap.set(hintEl, { opacity: 1 });
+          setNavigationEnabled(true);
           showDock();
           return;
         }
@@ -986,7 +1052,12 @@
                     explodeT: 1,
                     duration: 1,
                     ease: "power3.out",
-                    onComplete: () => { if (idx === N - 1) phase = "ready"; }
+                    onComplete: () => {
+                      if (idx === N - 1) {
+                        phase = "ready";
+                        setNavigationEnabled(true);
+                      }
+                    }
                   });
                 });
                 gsap.fromTo(sideInners, { yPercent: 100 }, { yPercent: 0, duration: 0.9, stagger: 0.07, ease: "expo.out" });
@@ -1005,6 +1076,82 @@
       let dragging = false;
       let downX = 0, downY = 0, lastX = 0, lastY = 0, pathDist = 0;
 
+      function setNavigationEnabled(enabled) {
+        previousSlideButton.disabled = !enabled;
+        nextSlideButton.disabled = !enabled;
+        previousSlideButton.classList.toggle("is-ready", enabled);
+        nextSlideButton.classList.toggle("is-ready", enabled);
+      }
+
+      function focusSlide(index) {
+        const targetPlane = planes[index];
+        const startQuaternion = sphereGroup.quaternion.clone();
+        const targetDirection = targetPlane.dir.clone().applyQuaternion(startQuaternion);
+        const targetQuaternion = new THREE.Quaternion()
+          .setFromUnitVectors(targetDirection, new THREE.Vector3(0, 0, 1))
+          .multiply(startQuaternion)
+          .normalize();
+        const transition = { progress: 0 };
+
+        if (navigationTween) navigationTween.kill();
+        navigationTween = gsap.to(transition, {
+          progress: 1,
+          duration: 0.85,
+          ease: "power3.inOut",
+          onUpdate: () => {
+            sphereGroup.quaternion.copy(startQuaternion).slerp(targetQuaternion, transition.progress);
+          },
+          onComplete: () => {
+            sphereGroup.quaternion.copy(targetQuaternion);
+            zoomedPlane = targetPlane;
+            showCaption(null);
+            gsap.to(expandState, { val: 1, duration: 0.8, ease: "power4.out" });
+            navigationTween = null;
+          }
+        });
+
+        pointer.set(-99, -99);
+        pointerPx.x = 0;
+        pointerPx.y = 0;
+        needsRaycast = false;
+        hoveredPlane = targetPlane;
+        gsap.to(hintEl, { opacity: 0, duration: 0.3 });
+        showCaption(targetPlane);
+      }
+
+      function navigateSlide(direction) {
+        if (phase !== "ready") return;
+
+        activeSlideIndex = (activeSlideIndex + direction + N) % N;
+        const targetIndex = activeSlideIndex;
+        const requestId = ++navigationRequestId;
+        userInteracted = true;
+        velX = velY = accX = accY = smoothX = smoothY = 0;
+
+        const focusRequestedSlide = () => {
+          if (requestId === navigationRequestId) focusSlide(targetIndex);
+        };
+
+        if (zoomedPlane) {
+          collapseZoom(focusRequestedSlide);
+        } else {
+          focusRequestedSlide();
+        }
+      }
+
+      previousSlideButton.addEventListener("click", () => navigateSlide(-1));
+      nextSlideButton.addEventListener("click", () => navigateSlide(1));
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          navigateSlide(-1);
+        }
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          navigateSlide(1);
+        }
+      });
+
       function onPointerDown(e) {
         if (e.target !== renderer.domElement) return;
         userInteracted = true;
@@ -1016,6 +1163,12 @@
       }
 
       function onPointerMove(e) {
+        if (e.target !== renderer.domElement && !dragging) {
+          pointer.set(-99, -99);
+          needsRaycast = false;
+          return;
+        }
+
         pointerPx.x = e.clientX;
         pointerPx.y = e.clientY;
         pointer.x = (e.clientX / innerWidth) * 2 - 1;
@@ -1046,6 +1199,8 @@
           raycaster.setFromCamera(pointer, camera);
           const hits = raycaster.intersectObjects(planes.map((p) => p.mesh));
           const hitPlane = hits.length ? planes.find((p) => p.mesh === hits[0].object) : null;
+
+          if (hitPlane) activeSlideIndex = hitPlane.index;
 
           if (!zoomedPlane && hitPlane) {
             zoomedPlane = hitPlane;
@@ -1143,7 +1298,7 @@
           const ov = overviewBand.val;
           const bandPx = 290 * ov;
           const availH = innerHeight - bandPx;
-          let targetH = availH * 0.72;
+          let targetH = availH * 0.75;
           let targetW = targetH * aspect;
           if (targetW > innerWidth - 32) {
             targetW = innerWidth - 32;
