@@ -303,6 +303,60 @@
       .gallery-arrow-next { right: 12px; }
     }
 
+    .closing-transition {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at center, rgba(28, 24, 17, .94), rgba(5, 5, 7, .99) 72%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .8s var(--ease), visibility 0s linear .8s;
+    }
+    .closing-transition.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition-delay: 0s;
+    }
+    .closing-transition-content {
+      display: grid;
+      justify-items: center;
+      gap: 18px;
+      padding: 24px;
+      text-align: center;
+      transform: translateY(12px);
+      opacity: 0;
+      transition: opacity .7s var(--ease) .15s, transform .7s var(--ease) .15s;
+    }
+    .closing-transition.is-active .closing-transition-content {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .closing-transition-line {
+      width: clamp(72px, 12vw, 150px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #e2c275, transparent);
+      transform: scaleX(0);
+      transition: transform .9s var(--ease) .2s;
+    }
+    .closing-transition.is-active .closing-transition-line { transform: scaleX(1); }
+    .closing-transition-label {
+      color: rgba(248, 238, 216, .68);
+      font-size: 10px;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+    .closing-transition-title {
+      color: #f8eed8;
+      font-family: var(--serif);
+      font-size: clamp(30px, 5vw, 58px);
+      font-weight: 300;
+      letter-spacing: .02em;
+    }
+
     .gal-counter-wrap {
       position: fixed;
       bottom: 42px;
@@ -538,7 +592,10 @@
     }
     @media (prefers-reduced-motion: reduce) {
       #eyeLoading,
-      #eyeLoading .loading-bar-fill {
+      #eyeLoading .loading-bar-fill,
+      .closing-transition,
+      .closing-transition-content,
+      .closing-transition-line {
         transition-duration: 0.2s;
       }
       #eyeLoading .loading-brand,
@@ -564,6 +621,14 @@
     <div class="loading-bar" aria-hidden="true"><span class="loading-bar-fill" id="eyeLoadingBar"></span></div>
     <div class="loading-caption" id="eyeLoadingCaption">Preparando la experiencia</div>
     <button class="loading-start" id="startEyeExperience" type="button" disabled>Iniciar experiencia</button>
+  </div>
+
+  <div class="closing-transition" id="closing-transition" role="status" aria-live="polite" aria-hidden="true">
+    <div class="closing-transition-content">
+      <span class="closing-transition-label">Zapatería AYSEL</span>
+      <span class="closing-transition-line" aria-hidden="true"></span>
+      <h2 class="closing-transition-title">Gracias por su atención</h2>
+    </div>
   </div>
 
   <!-- View 1: Gallery -->
@@ -907,9 +972,11 @@
       const sideInners = document.querySelectorAll(".gal-side-inner");
       const previousSlideButton = document.getElementById("gallery-prev");
       const nextSlideButton = document.getElementById("gallery-next");
+      const closingTransition = document.getElementById("closing-transition");
       let activeSlideIndex = 0;
       let navigationTween = null;
       let navigationRequestId = 0;
+      let closingTransitionStarted = false;
 
       function showCaption(plane) {
         gsap.killTweensOf(capInner);
@@ -1120,7 +1187,19 @@
       }
 
       function navigateSlide(direction) {
-        if (phase !== "ready") return;
+        if (phase !== "ready" || closingTransitionStarted) return;
+
+        if (direction > 0 && activeSlideIndex === N - 1) {
+          closingTransitionStarted = true;
+          userInteracted = true;
+          setNavigationEnabled(false);
+          closingTransition.setAttribute("aria-hidden", "false");
+          closingTransition.classList.add("is-active");
+          window.setTimeout(() => {
+            window.location.assign("cierre_de_presentaci_n_elegante.html");
+          }, reducedMotion ? 200 : 1050);
+          return;
+        }
 
         activeSlideIndex = (activeSlideIndex + direction + N) % N;
         const targetIndex = activeSlideIndex;
