@@ -14,44 +14,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
 
     <style>
-        /* Variables dinámicas de paleta (Oro por defecto) */
+        /* Paleta azul */
         :root {
-            --bg-deep: #050507;
-            --accent-primary: #e2c275;
-            --accent-secondary: #f8eed8;
-            --accent-dim: rgba(226, 194, 117, 0.34);
-            --accent-faint: rgba(226, 194, 117, 0.12);
-            --glow-primary: rgba(226, 194, 117, 0.14);
-            --glow-secondary: rgba(248, 238, 216, 0.06);
-            --aurora-1: rgba(226, 194, 117, 0.075);
-            --aurora-2: rgba(186, 146, 72, 0.055);
-            --aurora-3: rgba(255, 245, 224, 0.04);
-        }
-
-        /* Paleta Plata */
-        [data-theme="silver"] {
-            --accent-primary: #d8dee9;
-            --accent-secondary: #ffffff;
-            --accent-dim: rgba(216, 222, 233, 0.34);
-            --accent-faint: rgba(216, 222, 233, 0.12);
-            --glow-primary: rgba(216, 222, 233, 0.14);
-            --glow-secondary: rgba(255, 255, 255, 0.06);
-            --aurora-1: rgba(216, 222, 233, 0.075);
-            --aurora-2: rgba(148, 163, 184, 0.055);
-            --aurora-3: rgba(255, 255, 255, 0.04);
-        }
-
-        /* Paleta Azul Hielo */
-        [data-theme="ice"] {
-            --accent-primary: #93c5fd;
-            --accent-secondary: #e0f2fe;
-            --accent-dim: rgba(147, 197, 253, 0.36);
-            --accent-faint: rgba(147, 197, 253, 0.13);
-            --glow-primary: rgba(147, 197, 253, 0.15);
-            --glow-secondary: rgba(224, 242, 254, 0.06);
-            --aurora-1: rgba(147, 197, 253, 0.085);
-            --aurora-2: rgba(56, 189, 248, 0.055);
-            --aurora-3: rgba(224, 242, 254, 0.045);
+            --bg-deep: #061225;
+            --accent-primary: #0f305c;
+            --accent-secondary: #93c5fd;
+            --accent-dim: rgba(15, 48, 92, 0.4);
+            --accent-faint: rgba(15, 48, 92, 0.22);
+            --glow-primary: rgba(59, 130, 246, 0.22);
+            --glow-secondary: rgba(147, 197, 253, 0.08);
+            --aurora-1: rgba(15, 48, 92, 0.24);
+            --aurora-2: rgba(30, 64, 112, 0.2);
+            --aurora-3: rgba(59, 130, 246, 0.12);
         }
 
         * {
@@ -140,7 +114,7 @@
 
         /* Viñeta cinematográfica perimetral */
         .cinematic-vignette {
-            background: radial-gradient(circle at center, transparent 36%, rgba(2, 2, 4, 0.82) 100%);
+            background: radial-gradient(circle at center, transparent 36%, rgba(2, 9, 20, 0.82) 100%);
         }
 
         /* Resplandor radial que sigue suavemente al cursor */
@@ -371,7 +345,7 @@
             50%      { transform: translateY(-6px) scale(1.012); }
         }
 
-        /* Palabras y letras animadas individualmente con brillo shimmer */
+        /* Palabras y letras animadas individualmente */
         .title-word {
             display: inline-block;
             white-space: nowrap;
@@ -382,23 +356,10 @@
             opacity: 0;
             transform: translateY(22px) scale(0.95);
             filter: blur(7px);
-            background: linear-gradient(
-                115deg,
-                var(--accent-secondary) 0%,
-                #ffffff 22%,
-                var(--accent-primary) 45%,
-                #ffffff 52%,
-                var(--accent-secondary) 75%,
-                var(--accent-primary) 100%
-            );
-            background-size: 260% 100%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            animation:
-                charEntrance 1.25s cubic-bezier(0.16, 1, 0.3, 1) var(--char-delay, 0s) forwards,
-                shimmerSweep 6.8s ease-in-out calc(var(--char-delay, 0s) * 0.35 + 1.2s) infinite;
-            text-shadow: 0 0 32px rgba(255, 255, 255, 0.03);
+            color: #0f305c;
+            -webkit-text-stroke: 0.7px #93c5fd;
+            text-shadow: 0 0 24px rgba(59, 130, 246, 0.38);
+            animation: charEntrance 1.25s cubic-bezier(0.16, 1, 0.3, 1) var(--char-delay, 0s) forwards;
         }
 
         @keyframes charEntrance {
@@ -412,12 +373,6 @@
                 transform: translateY(0) scale(1);
                 filter: blur(0);
             }
-        }
-
-        @keyframes shimmerSweep {
-            0%   { background-position: 130% 0; }
-            45%  { background-position: -15% 0; }
-            100% { background-position: -130% 0; }
         }
 
         /* Líneas ornamentales superior e inferior con destello viajero */
@@ -503,17 +458,9 @@
             50%      { transform: scale(1.16) rotate(8deg); opacity: 1; }
         }
 
-        /* Indicador activo en botones de paleta */
-        .swatch-btn {
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-        }
-        .swatch-btn.active {
-            transform: scale(1.22);
-            box-shadow: 0 0 0 2px #050507, 0 0 0 3.5px var(--accent-primary);
-        }
     </style>
 </head>
-<body data-theme="gold" class="relative w-screen h-screen overflow-hidden flex items-center justify-center">
+<body data-theme="blue" class="relative w-screen h-screen overflow-hidden flex items-center justify-center">
 
     <!-- 1. Nebulosas / Auroras ambientales en movimiento continuo -->
     <div class="aurora-orb aurora-1" aria-hidden="true"></div>
@@ -641,33 +588,6 @@
 
         <span class="w-[1px] h-4 bg-white/15 mx-0.5" aria-hidden="true"></span>
 
-        <!-- Selector de paleta de acento: Oro, Plata, Azul Hielo -->
-        <div class="flex items-center gap-2 px-1.5" role="group" aria-label="Paleta de color">
-            <button type="button"
-                    data-set-theme="gold"
-                    title="Paleta Oro (1)"
-                    aria-label="Cambiar a paleta Oro"
-                    class="swatch-btn active w-3.5 h-3.5 rounded-full cursor-pointer"
-                    style="background: linear-gradient(135deg, #f8eed8, #cfa54d);">
-            </button>
-            <button type="button"
-                    data-set-theme="silver"
-                    title="Paleta Plata (2)"
-                    aria-label="Cambiar a paleta Plata"
-                    class="swatch-btn w-3.5 h-3.5 rounded-full cursor-pointer"
-                    style="background: linear-gradient(135deg, #ffffff, #94a3b8);">
-            </button>
-            <button type="button"
-                    data-set-theme="ice"
-                    title="Paleta Azul Hielo (3)"
-                    aria-label="Cambiar a paleta Azul Hielo"
-                    class="swatch-btn w-3.5 h-3.5 rounded-full cursor-pointer"
-                    style="background: linear-gradient(135deg, #e0f2fe, #60a5fa);">
-            </button>
-        </div>
-
-        <span class="w-[1px] h-4 bg-white/15 mx-0.5" aria-hidden="true"></span>
-
         <!-- Botón: Pantalla completa -->
         <button id="btn-fullscreen"
                 type="button"
@@ -701,34 +621,16 @@
             'use strict';
 
             // =================================================================
-            // 1. CONFIGURACIÓN DE PALETAS Y REFERENCIAS DOM
+            // 1. CONFIGURACIÓN DE PALETA AZUL Y REFERENCIAS DOM
             // =================================================================
-            const THEMES = {
-                gold: {
-                    label: 'Oro',
-                    primaryRGB: [226, 194, 117],
-                    warmWhiteRGB: [255, 248, 232],
-                    glowPrimary: 'rgba(226, 194, 117, 0.13)',
-                    glowSecondary: 'rgba(248, 238, 216, 0.05)'
-                },
-                silver: {
-                    label: 'Plata',
-                    primaryRGB: [216, 222, 233],
-                    warmWhiteRGB: [255, 255, 255],
-                    glowPrimary: 'rgba(216, 222, 233, 0.13)',
-                    glowSecondary: 'rgba(255, 255, 255, 0.05)'
-                },
-                ice: {
-                    label: 'Azul Hielo',
-                    primaryRGB: [147, 197, 253],
-                    warmWhiteRGB: [224, 242, 254],
-                    glowPrimary: 'rgba(147, 197, 253, 0.14)',
-                    glowSecondary: 'rgba(224, 242, 254, 0.05)'
-                }
+            const BLUE_THEME = {
+                primaryRGB: [59, 130, 246],
+                warmWhiteRGB: [147, 197, 253],
+                glowPrimary: 'rgba(59, 130, 246, 0.22)',
+                glowSecondary: 'rgba(147, 197, 253, 0.08)'
             };
 
             const TITLE_TEXT = 'Gracias por su atención';
-            let currentThemeKey = 'gold';
             let toastTimer = null;
 
             const canvas = document.getElementById('stardust-canvas');
@@ -748,7 +650,6 @@
             const btnFullscreen = document.getElementById('btn-fullscreen');
             const iconFsEnter = document.getElementById('icon-fs-enter');
             const iconFsExit = document.getElementById('icon-fs-exit');
-            const swatchButtons = document.querySelectorAll('[data-set-theme]');
 
             // =================================================================
             // 2. CONSTRUCCIÓN DE TIPOGRAFÍA ANIMADA LETRA A LETRA
@@ -1200,7 +1101,7 @@
             // 6. BUCLE PRINCIPAL DE ANIMACIÓN (60FPS)
             // =================================================================
             function animate(now) {
-                const theme = THEMES[currentThemeKey];
+                const theme = BLUE_THEME;
 
                 // DeltaTime acotado para evitar acumulación al volver de otra pestaña
                 const deltaTime = Math.min(Math.max(0, now - lastFrameTime), 100);
@@ -1340,19 +1241,6 @@
                 }, 1800);
             }
 
-            function setTheme(themeKey) {
-                if (!THEMES[themeKey]) return;
-                currentThemeKey = themeKey;
-                document.body.setAttribute('data-theme', themeKey);
-
-                swatchButtons.forEach((btn) => {
-                    const isMatch = btn.getAttribute('data-set-theme') === themeKey;
-                    btn.classList.toggle('active', isMatch);
-                });
-
-                showToast(`Paleta ${THEMES[themeKey].label}`);
-            }
-
             function restartElementAnimation(el) {
                 if (!el) return;
                 const clone = el.cloneNode(true);
@@ -1452,9 +1340,6 @@
             window.addEventListener('keydown', (e) => {
                 const key = e.key.toLowerCase();
                 if (key === 'r') replayEntranceAnimation();
-                if (key === '1') setTheme('gold');
-                if (key === '2') setTheme('silver');
-                if (key === '3') setTheme('ice');
                 if (key === 'f') toggleFullscreen();
             });
 
@@ -1468,13 +1353,6 @@
                     lastFrameTime = performance.now();
                     autoBurstAccumulator = 0;
                 }
-            });
-
-            swatchButtons.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const themeKey = btn.getAttribute('data-set-theme');
-                    setTheme(themeKey);
-                });
             });
 
             // Inicialización
