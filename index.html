@@ -1122,8 +1122,8 @@
       function navigateSlide(direction) {
         if (phase !== "ready") return;
 
-        if (direction > 0 && activeSlideIndex === N - 1) {
-          window.location.assign("cierre_de_presentaci_n_elegante.html");
+        if (direction > 0 && activeSlideIndex >= N - 1) {
+          window.location.href = "./cierre.html";
           return;
         }
 
